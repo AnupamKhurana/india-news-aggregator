@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IndiaNews | Smart Feed</title>
+    <!-- Critical Splash Styles -->
+    <style>
+        :root { --primary: #2563eb; }
+        body { margin: 0; padding: 0; background-color: #2563eb; overflow: hidden; font-family: 'Inter', sans-serif; }
+        .app-splash {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: var(--primary); display: flex; align-items: center;
+            justify-content: center; z-index: 10000;
+            transition: transform 0.6s cubic-bezier(0.8, 0, 0.2, 1), opacity 0.4s ease;
+        }
+        .splash-content { text-align: center; color: #ffffff; }
+        .logo-icon { font-size: 5rem; display: block; margin-bottom: 1rem; }
+        .splash-logo h1 { font-size: 2.5rem; font-weight: 800; margin: 0; color: #ffffff; letter-spacing: -1px; }
+        .progress-bar { width: 240px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 10px; overflow: hidden; margin: 2rem auto 1rem; }
+        .progress-fill { width: 30%; height: 100%; background: #ffffff; animation: progressAnim 2s infinite ease-in-out; }
+        @keyframes progressAnim {
+            0% { transform: translateX(-100%); width: 30%; }
+            50% { width: 60%; }
+            100% { transform: translateX(300%); width: 30%; }
+        }
+        .app-splash.fade-out { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ range(1, 9999) | random }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app-splash" class="app-splash">
+        <div class="splash-content">
+            <div class="splash-logo"><span class="logo-icon">🌍</span><h1>IndiaNews</h1></div>
+            <div class="splash-loader">
+                <div class="progress-bar"><div class="progress-fill"></div></div>
+                <p style="opacity:0.8; font-size:0.9rem; font-weight:500;">Starting Smart Feed...</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-view" class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header"><h1>IndiaNews</h1></div>
+            <div class="sidebar-content">
+                <p class="sidebar-label">NEWS SOURCES</p>
+                <nav class="sidebar-nav" id="feed-tabs">
+                    <button class="tab active" data-source="all"><span class="tab-icon">🌍</span> All Sources</button>
+                    {% for feed in feeds %}
+                    <button class="tab" data-source="{{ feed.title }}" id="tab-{{ feed.title | replace(' ', '-') | lower }}">
+                        <img src="https://www.google.com/s2/favicons?domain={{ feed.domain }}&sz=32" alt="{{ feed.title }}" class="tab-icon-img" onerror="this.src='https://www.google.com/s2/favicons?domain=google.com&sz=32'">
+                        <span class="src-name">{{ feed.title }}</span>
+                        <span class="fetch-status" title="Loading...">⏳</span>
+                    </button>
+                    {% endfor %}
+                </nav>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <header class="top-bar">
+                <div class="search-container">
+                    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="search-box" class="search-box" placeholder="Search headlines...">
+                </div>
+                <div class="top-controls">
+                    <div class="view-toggle">
+                        <button id="view-card" class="view-btn active" title="Card View">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                        </button>
+                        <button id="view-list" class="view-btn" title="List View">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                        </button>
+                    </div>
+                    <div class="divider"></div>
+                    <button id="refresh-btn" class="theme-toggle" title="Refresh Feed"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"></path><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg></button>
+                    <button id="theme-toggle" class="theme-toggle" title="Toggle Theme"><svg id="moon-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+                </div>
+            </header>
+
+            <main class="news-grid-container">
+                <div class="news-grid" id="news-grid">
+                    <!-- Skeletons -->
+                    {% for i in range(12) %}<div class="skeleton-card"></div>{% endfor %}
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Enhanced Integrated Reader -->
+    <div id="reader-view" class="reader-view" style="display: none;">
+        <header class="reader-header">
+            <button id="close-reader" class="back-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                Feed
+            </button>
+            <div class="reader-title-info">
+                <div class="reader-meta">
+                    <span id="reader-source-label">Source</span>
+                    <span class="url-divider">•</span>
+                    <span id="reader-url-display" class="reader-url">URL</span>
+                </div>
+                <h2 id="reader-title-text">Title</h2>
+            </div>
+            <div class="reader-controls">
+                <button id="toggle-reader-mode" class="reader-btn" title="Toggle Reader Mode">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                </button>
+                <button id="refresh-reader" class="reader-btn" title="Refresh Page">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"></path><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                </button>
+                <button id="copy-link" class="reader-btn" title="Copy Link">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                </button>
+                <div class="divider"></div>
+                <button id="open-external" class="reader-btn primary-btn" title="Open in New Window">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                </button>
+            </div>
+            <!-- Dynamic Progress Bar -->
+            <div id="reader-progress" class="reader-progress-bar"></div>
+        </header>
+        <div class="reader-body">
+            <div id="reader-loader" class="reader-spinner-overlay">
+                <div class="spinner"></div>
+                <p>Establishing secure connection...</p>
+            </div>
+            <iframe id="reader-iframe" class="reader-iframe" src="about:blank"></iframe>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}?v={{ range(1, 9999) | random }}"></script>
+</body>
+</html>

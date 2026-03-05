@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=IndiaNews
+Comment=Smart Indian & International News Feed
+Exec=/home/anupam/latest-news/run_news_app.sh
+Icon=applications-internet
+Terminal=false
+Categories=Network;WebBrowser;News;
+StartupNotify=true
+StartupWMClass=google-chrome

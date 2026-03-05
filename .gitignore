@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.native-app-profile/
+*.pyc
+*.pyo
+*.pyd
+.db
+.db-journal
+.DS_Store
